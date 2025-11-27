@@ -1,12 +1,15 @@
 ## Script Ansible
 ### Deverá estar dentro de uma maquina Linux e executar o playbook
-```bash
-ansible-playbook create_vm.yml
-```
+
 Ter gcloud instalado e ansible
-fazer gcloud init para configs
+fazer gcloud init para configs e entrar..vai abrir no browser
+
 Deverá ser mudado o project_id dentro do ficheiro yml.
 Para saber o project_id gcloud projects list
+
+```bash
+ansible-playbook vm_com_imagem.yml
+```
 Para conectar à máquina:
 
 ```bash
@@ -17,5 +20,6 @@ Ou configurar chave à partida no Ansible
 DBNAME=projetoabd
 USER=projetoabd
 PASSWORD=projetoabd
+
 Para ligar-se ao psql da db
 psql -h localhost -U projetoabd -d projetoabd
