@@ -12,8 +12,10 @@ ansible-playbook vm_com_imagem.yml
 ```
 Para conectar à máquina:
 
+Mudar o project name no proximo comando.
+
 ```bash
-gcloud compute ssh projeto-abd --zone=us-west1-b
+gcloud compute ssh --zone "us-west1-b" "projeto-abd" --project "meiuni"
 ```
 Ou configurar chave à partida no Ansible
 
