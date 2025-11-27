@@ -26,7 +26,7 @@ Codigo atual está lá
 
 DBNAME=projetoabd
 USER=projetoabd
-PASSWORD=projetoabd
+PASSWORD=123456789
 
 Para ligar-se ao psql da db
 psql -h localhost -U projetoabd -d projetoabd
