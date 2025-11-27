@@ -19,6 +19,11 @@ gcloud compute ssh --zone "us-west1-b" "projeto-abd" --project "meiuni"
 ```
 Ou configurar chave à partida no Ansible
 
+fazer cd ..
+depois cd/projetoABD/group-4
+
+Codigo atual está lá
+
 DBNAME=projetoabd
 USER=projetoabd
 PASSWORD=projetoabd
