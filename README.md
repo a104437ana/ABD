@@ -2,9 +2,12 @@
 
 ```
 cd scripts
+```
+#### MUDAR LINHA 9 DO vm_com_imagem.yml (por o project id do vosso projeto)
+```
 ansible-playbook vm_com_imagem.yml
 ```
-
+#### POR O VOSSO PROJECT ID NO COMANDO ABAIXO, depois de --project
 ```
 gcloud compute ssh --zone "us-west1-b" "projeto-abd" --project "meiuni"
 ```
@@ -25,9 +28,9 @@ java -jar target/transactional-1.0-SNAPSHOT.jar -d jdbc:postgresql://localhost:5
 psql -h localhost -U projetoabd -d projetoabd
 ```
 
-Password: 123456789
+#### Password: 123456789
 
-Testar e dps **DESTRUIR A MAQUINA!!!**
+#### DESTRUIR A MAQUINA NO FIM!!!
 
 # GitBench
 
