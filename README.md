@@ -1,5 +1,5 @@
 # Tutorial
-
+fazer no linux, Ansible e gcloud instalados
 ```
 cd scripts
 ```
