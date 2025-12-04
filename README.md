@@ -24,6 +24,8 @@ java -jar target/transactional-1.0-SNAPSHOT.jar -d jdbc:postgresql://localhost:5
 ```
 psql -h localhost -U projetoabd -d projetoabd
 ```
+
+Password: 123456789
 Testar e dps **DESTRUIR A MAQUINA!!!**
 
 # GitBench
