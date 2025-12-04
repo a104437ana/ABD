@@ -1,3 +1,31 @@
+# Tutorial
+
+```
+cd scripts
+ansible-playbook vm_com_imagem.yml
+```
+
+```
+gcloud compute ssh --zone "us-west1-b" "projeto-abd" --project "meiuni"
+```
+
+```
+cd ..
+cd projetoABD/
+cd group-4
+cd transactional
+mvn package
+```
+
+```
+java -jar target/transactional-1.0-SNAPSHOT.jar -d jdbc:postgresql://localhost:5432/projetoabd -U projetoabd -P 123456789 -W 15 -R 180 -c 16
+```
+
+```
+psql -h localhost -U projetoabd -d projetoabd
+```
+Testar e dps **DESTRUIR A MAQUINA!!!**
+
 # GitBench
 
 ## Load Data
