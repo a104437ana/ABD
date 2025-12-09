@@ -1,6 +1,6 @@
 # Ideias
 
-eu apliquei os 2 indices marcados com ✅
+eu apliquei o q esta marcado com ✅
 
 ### getRepositoriesByLanguage
 
@@ -11,9 +11,13 @@ CREATE INDEX idx_repo_lang_lang_repo
 ON repository_languages (language_id, repository_id);
 ```
 table **repository**
-seq scan + sort -> index scan ❌
+seq scan + sort -> seq scan apesar do index ❌
 
-isto piora, mas nao entendi pk
+piora pk passa de um
+hash join + sort -> nested join
+paraleliza bem -> não paraleliza
+
+assim, apesar d evitarmos um sort, pioramos o tempo
 ```
 CREATE INDEX idx_repository_created_at_desc
 ON repository (created_at DESC);
@@ -48,7 +52,8 @@ explain analyze select r.id, r.name, r.owner, r.description
 table **repository**
 seq scan -> index scan ❌
 ```
-CREATE INDEX idx_repository_owner ON repository(owner);
+CREATE INDEX idx_repository_owner
+ON repository(owner);
 ```
 
 -> ideia melhor
@@ -79,4 +84,36 @@ explain analyze select r.id, r.name, r.description
             where r.owner = 'microsoft'
             order by pushed_at desc
             limit 10;
+```
+
+### searchRepositoryByDescription
+
+seq scan -> index scan por tokens ✅
+```
+CREATE INDEX idx_repository_description_fts
+ON repository
+USING GIN (to_tsvector('english', description))
+WITH (fastupdate = true);
+```
+
+## Resultado atual
+```
+Response time per function (ms)
+-------------------------------
+CreateRepository = 2.535
+StarRepository = 2.876
+CreateCommit = 3.826
+CreateTicket = 2.682
+CloseTicket = 2.801
+GetRepositoryInfo = 8.722
+GetRepositoriesByLanguage = 228.297
+GetUserInfo = 1.571
+GetTicketInfo = 0.885
+SearchRepositories = 34.190
+
+Overall metrics
+---------------
+throughput (txn/s) = 972.277
+response time (ms) = 16.510
+abort rate (%) = 0.000
 ```
