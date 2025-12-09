@@ -1,7 +1,6 @@
 # Ideias
 
-eu apliquei os 3 indices marcados com ✅
-(mas dps temos d testar um d cada vez pa ver se vale a pena todos)
+eu apliquei os 2 indices marcados com ✅
 
 ### getRepositoriesByLanguage
 
@@ -12,7 +11,9 @@ CREATE INDEX idx_repo_lang_lang_repo
 ON repository_languages (language_id, repository_id);
 ```
 table **repository**
-seq scan + sort -> index scan ✅
+seq scan + sort -> index scan ❌
+
+isto piora, mas nao entendi pk
 ```
 CREATE INDEX idx_repository_created_at_desc
 ON repository (created_at DESC);
