@@ -51,6 +51,8 @@ explain analyze select r.id, r.name, r.owner, r.description
 
 table **repository**
 seq scan -> index scan ❌
+Inicial:
+https://explain.dalibo.com/plan/ea245gb1259cg994#plan
 ```
 CREATE INDEX idx_repository_owner
 ON repository(owner);
@@ -85,7 +87,10 @@ explain analyze select r.id, r.name, r.description
             order by pushed_at desc
             limit 10;
 ```
-
+Query sem o join e sem indice:
+https://explain.dalibo.com/plan/a3cce95625692cde
+Query sem o join e com indice:
+https://explain.dalibo.com/plan/h1cabd59g4532gc7
 ### searchRepositoryByDescription
 
 seq scan -> index scan por tokens ✅
