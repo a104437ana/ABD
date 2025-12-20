@@ -1,6 +1,150 @@
+# Inicio (sem otimizacao)
+
+![alt text](image.png)
+
+# Insert Repo
+```
+projetoabd=> EXPLAIN (ANALYZE, BUFFERS)
+INSERT INTO repository (name, owner, description)
+VALUES ('test', 'me', 'desc');
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Insert on repository  (cost=0.00..0.01 rows=0 width=0) (actual time=0.304..0.304 rows=0.00 loops=1)
+   Buffers: shared hit=42 read=12 dirtied=4
+   ->  Result  (cost=0.00..0.01 rows=1 width=157) (actual time=0.109..0.109 rows=1.00 loops=1)
+         Buffers: shared hit=11 read=4 dirtied=1
+ Planning:
+   Buffers: shared hit=7 read=3
+ Planning Time: 0.143 ms
+ Execution Time: 0.343 ms
+(8 rows)
+
+```
+https://explain.dalibo.com/plan/c7ceb647e1216b78
+
+inserts nao da pa otimizar com indices acho 
+
+# UPdate
+```
+projetoabd=> BEGIN;
+
+EXPLAIN (ANALYZE, BUFFERS)
+UPDATE repository
+SET disk_usage_kb = disk_usage_kb + 1024,
+    pushed_at = now()
+WHERE id = 123;
+
+ROLLBACK;
+BEGIN
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Update on repository  (cost=0.43..8.46 rows=0 width=0) (actual time=0.139..0.139 rows=0.00 loops=1)
+   Buffers: shared hit=16 read=1 dirtied=2
+   ->  Index Scan using repository_pkey on repository  (cost=0.43..8.46 rows=1 width=22) (actual time=0.046..0.052 rows=1.00 loops=1)
+         Index Cond: (id = 123)
+         Index Searches: 1
+         Buffers: shared hit=6
+ Planning Time: 0.123 ms
+ Execution Time: 0.168 ms
+(8 rows)
+
+ROLLBACK
+
+```
+
+https://explain.dalibo.com/plan/4afd18d8d2b7cb9d
+
+# ADD TICKET
+
+projetoabd=> EXPLAIN (ANALYZE, BUFFERS)
+INSERT INTO ticket (repository_id, ticket_id, created_by, type, status, opened_at, closed_at, title, data)
+SELECT 123, 
+       (SELECT COALESCE(MAX(ticket_id) + 1, 1) FROM ticket WHERE repository_id = 123),
+       'user1',
+       'bug',
+       'open',
+       now(),
+       NULL,
+       'Example ticket',
+       '{"info":"test"}'::jsonb;
+                                                                              QUERY PLAN                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Insert on ticket  (cost=0.54..0.56 rows=0 width=0) (actual time=0.167..0.168 rows=0.00 loops=1)
+   Buffers: shared hit=3 read=8 dirtied=3
+   InitPlan 2
+     ->  Result  (cost=0.53..0.54 rows=1 width=4) (actual time=0.043..0.044 rows=1.00 loops=1)
+           Buffers: shared read=3
+           InitPlan 1
+             ->  Limit  (cost=0.43..0.53 rows=1 width=4) (actual time=0.042..0.042 rows=0.00 loops=1)
+                   Buffers: shared read=3
+                   ->  Index Only Scan Backward using ticket_pkey on ticket ticket_1  (cost=0.43..10.20 rows=101 width=4) (actual time=0.041..0.041 rows=0.00 loops=1)
+                         Index Cond: (repository_id = 123)
+                         Heap Fetches: 0
+                         Index Searches: 1
+                         Buffers: shared read=3
+   ->  Result  (cost=0.00..0.01 rows=1 width=184) (actual time=0.050..0.050 rows=1.00 loops=1)
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=37 read=10
+ Planning Time: 1.044 ms
+ Execution Time: 0.205 ms
+(19 rows)
+
+
+https://explain.dalibo.com/plan/3fd95b1c13e369be#plan
+
 # Ideias
 
 eu apliquei o q esta marcado com ✅
+
+### addticket ❌
+
+este indice fez pouca diferenca acho....
+BEGIN;
+
+CREATE INDEX idx_ticket_repo_ticketid ON ticket(repository_id, ticket_id DESC); ❌
+
+COMMIT;
+BEGIN
+CREATE INDEX
+COMMIT
+projetoabd=> EXPLAIN (ANALYZE, BUFFERS)
+INSERT INTO ticket (repository_id, ticket_id, created_by, type, status, opened_at, closed_at, title, data)
+SELECT 123,                                                                    
+       (SELECT COALESCE(MAX(ticket_id) + 1, 1) FROM ticket WHERE repository_id = 123),
+       'user1',
+       'bug',
+       'open',
+       now(),
+       NULL,
+       'Example ticket',
+       '{"info":"test"}'::jsonb;
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Insert on ticket  (cost=0.54..0.56 rows=0 width=0) (actual time=0.109..0.110 rows=0.00 loops=1)
+   Buffers: shared hit=12 read=4 dirtied=4
+   InitPlan 2
+     ->  Result  (cost=0.53..0.54 rows=1 width=4) (actual time=0.043..0.043 rows=1.00 loops=1)
+           Buffers: shared hit=2 read=3
+           InitPlan 1
+             ->  Limit  (cost=0.43..0.53 rows=1 width=4) (actual time=0.040..0.041 rows=1.00 loops=1)
+                   Buffers: shared hit=2 read=3
+                   ->  Index Only Scan using idx_ticket_repo_ticketid on ticket ticket_1  (cost=0.43..10.20 rows=101 width=4) (actual time=0.039..0.039 rows=1.00 loops=1)
+                         Index Cond: (repository_id = 123)
+                         Heap Fetches: 1
+                         Index Searches: 1
+                         Buffers: shared hit=2 read=3
+   ->  Result  (cost=0.00..0.01 rows=1 width=184) (actual time=0.047..0.047 rows=1.00 loops=1)
+         Buffers: shared hit=2 read=3
+ Planning:
+   Buffers: shared hit=19 read=1
+ Planning Time: 0.350 ms
+ Execution Time: 0.143 ms
+(19 rows)
+
+
+
+https://explain.dalibo.com/plan/ec8ggfeaah654414
 
 ### getRepositoriesByLanguage
 
