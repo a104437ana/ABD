@@ -146,6 +146,31 @@ SELECT 123,
 
 https://explain.dalibo.com/plan/ec8ggfeaah654414
 
+Tentei Criar uma Mat. View com o ticket de maior id de cada repositório, para em vez de a query ter de consultar toda a tabela para descobrir o maior ticket id de um determinado repositório, bastasse consultar a Mat. View. Vou por aqui o que eu fiz, pode não estar feito da melhor maneira:
+
+Query original:
+insert into ticket (repository_id, ticket_id, created_by, type, status, opened_at, closed_at, title, data)
+            select 528,
+                (select coalesce(max(ticket_id) + 1, 1) from ticket where repository_id = 528),
+                'april8689', 'pull_request', 'open', now(), null, 'teste', 'Também_Teste';
+
+Mat. View:
+Create Materialized View maxTicketIdPerRepo AS
+projetoabd-> SELECT
+    repository_id,
+    MAX(ticket_id) AS max_ticket_id
+FROM ticket
+GROUP BY repository_id;
+
+Query que utilizasse a Mat View:
+INSERT INTO ticket (repository_id, ticket_id, created_by, type, status, opened_at, closed_at, title, data)
+SELECT 528,
+        (SELECT COALESCE(MAX(max_ticket_id) + 1, 1) FROM maxTicketIdPerRepo WHERE repository_id = 528),
+        'april8689', 'pull_request', 'open', now(), null, 'teste', 'Também_Teste';
+
+https://explain.dalibo.com/plan/9eccd1b923469bce
+
+
 ### getRepositoriesByLanguage
 
 table **repository_languages**
