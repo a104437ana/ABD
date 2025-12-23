@@ -149,7 +149,7 @@ https://explain.dalibo.com/plan/ec8ggfeaah654414
 ### getRepositoriesByLanguage
 
 table **repository_languages**
-seq scan -> index scan ✅
+seq scan -> index scan ❌❌ (este index é inutil)
 ```
 CREATE INDEX idx_repo_lang_lang_repo
 ON repository_languages (language_id, repository_id);
