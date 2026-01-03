@@ -1,6 +1,4 @@
 ```
-BEGIN;
-
 CREATE INDEX idx_commit_repo_created 
 ON commit(repository_id, created_at DESC);
 
@@ -14,8 +12,26 @@ USING GIN (to_tsvector('english', description));
 CREATE INDEX idx_repo_lang_lang_repo
 ON repository_languages (language_id, repository_id);
 
-COMMIT;
+ALTER SYSTEM SET shared_buffers = '4GB';
+
+ALTER SYSTEM SET work_mem = '16MB';
+
+ALTER SYSTEM SET checkpoint_timeout = '30min';
+
+ALTER SYSTEM SET max_wal_size = '4GB';
 ```
+
+
+```
+sudo systemctl restart postgresql;
+```
+
+
+
+
+
+
+
 
 ```
 BEGIN;
