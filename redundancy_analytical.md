@@ -212,7 +212,8 @@ JOIN repository r ON r.id = top25_repos.repository_id;
 ## DROPS
 
 ```sql
--- Q2OP INDEX IF EXISTS idx_star_month_repoId;
+-- Q2
+DROP INDEX IF EXISTS idx_star_month_repoId;
 DROP INDEX IF EXISTS idx_repoLang_repo_size;
 
 -- Q3
