@@ -12,6 +12,8 @@ USING GIN (to_tsvector('english', description));
 CREATE INDEX idx_repo_lang_lang_repo
 ON repository_languages (language_id, repository_id);
 
+sudo -u postgres psql
+
 ALTER SYSTEM SET shared_buffers = '4GB';
 
 ALTER SYSTEM SET work_mem = '16MB';
