@@ -208,3 +208,23 @@ FROM (
 ) top25_repos
 JOIN repository r ON r.id = top25_repos.repository_id;
 ```
+
+## DROPS
+
+```sql
+-- Q2OP INDEX IF EXISTS idx_star_month_repoId;
+DROP INDEX IF EXISTS idx_repoLang_repo_size;
+
+-- Q3
+DROP INDEX IF EXISTS idx_commit_createdAt;
+DROP INDEX IF EXISTS idx_users_createdAt;
+DROP INDEX IF EXISTS idx_repository_createdAt;
+DROP INDEX IF EXISTS idx_star_starredAt;
+DROP INDEX IF EXISTS idx_ticket_openedAt;
+DROP INDEX IF EXISTS idx_ticket_closedAt;
+
+-- Q4
+DROP INDEX IF EXISTS idx_star_username_repo;
+
+
+```
