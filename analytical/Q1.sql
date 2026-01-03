@@ -6,7 +6,7 @@ FROM (
         SELECT repository_id, ticket_id, created_by, type,
        closed_at - opened_at AS time_to_close, title
     FROM ticket
-    WHERE is_validQ1_ticket = TRUE;
+    WHERE is_validQ1_ticket = TRUE
     ) t
     JOIN repository r ON r.id = t.repository_id
     JOIN users u ON u.username = t.created_by
