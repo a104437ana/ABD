@@ -14,7 +14,7 @@ ADD COLUMN is_validQ1_ticket BOOLEAN GENERATED ALWAYS AS (
 #### CONFIGS:
 
 ```sql
-SET work_mem = '64MB';
+SET work_mem = '126MB';
 SET max_parallel_workers = '4';
 ```
 
